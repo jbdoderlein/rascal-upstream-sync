@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Host-side entry point. The systemd timer and a human use the same
+# command, so a manual run exercises exactly what the daily run does.
+#
+#   bin/sync build                 build the image
+#   bin/sync <command> [args...]   run a command in a fresh container
+#
+# Commands (see lib/sync.sh): check, plan, run, outcomes, report, note,
+# login, shell.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")/.." && pwd)
+env_file=${SYNC_ENV:-$here/sync.env}
+[ -f "$env_file" ] || { echo "missing $env_file (copy config/sync.env.example)" >&2; exit 1; }
+# shellcheck disable=SC1090
+set -a; . "$env_file"; set +a
+
+: "${SYNC_STATE_DIR:?set SYNC_STATE_DIR in sync.env}"
+image=${IMAGE:-rascal-sync:latest}
+
+if [ "${1:-}" = build ]; then
+  shift
+  exec docker build \
+    --build-arg "RHEMA_REF=${RHEMA_REF:-v0.5.3}" \
+    --build-arg "RHEMA_REPO=${RHEMA_REPO:-https://github.com/vhaudiquet/rhema.git}" \
+    --build-arg "WITH_JVM=${WITH_JVM:-1}" \
+    -t "$image" "$@" "$here"
+fi
+
+mkdir -p "$SYNC_STATE_DIR"
+tty_flags=()
+[ -t 0 ] && [ -t 1 ] && tty_flags=(-it)
+
+# Login flows with a browser callback (ChatGPT: 1455) need the port.
+port_flags=()
+[ "${1:-}" = login ] && port_flags=(-p 127.0.0.1:1455:1455 -p 127.0.0.1:1457:1457)
+
+exec docker run --rm "${tty_flags[@]}" "${port_flags[@]}" \
+  --name "rascal-sync-$$" \
+  -v "$env_file:/run/sync.env:ro" \
+  -v "$here:/opt/sync:ro" \
+  -v "$SYNC_STATE_DIR:/state" \
+  "$image" "$@"

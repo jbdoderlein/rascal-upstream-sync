@@ -1,0 +1,31 @@
+# Upstream paths the port does not mirror. A merge whose changed files
+# ALL match these git pathspec globs is recorded as `skipped` without an
+# agent run. Anything else goes to the agent, which decides relevance.
+# Keep this list conservative: a wrong skip is invisible, a wrong
+# triage costs one cheap run. Review `bin/sync report` for skips.
+
+# Build, release, and editor metadata
+pom.xml
+.github/**
+.vscode/**
+.settings/**
+.project
+rascal.code-workspace
+.codecov.yml
+.git-blame-ignore-revs
+CODEOWNERS
+**/*.md
+META-INF/**
+
+# The compiler back end and the runtime of compiled code
+src/org/rascalmpl/compiler/lang/rascalcore/compile/**
+src/org/rascalmpl/compiler/*.rsc
+src/org/rascalmpl/runtime/**
+
+# JVM-only services: shell, IDE/LSP, debugger, tutor
+src/org/rascalmpl/shell/**
+src/org/rascalmpl/repl/**
+src/org/rascalmpl/ideservices/**
+src/org/rascalmpl/dap/**
+src/org/rascalmpl/debug/**
+src/org/rascalmpl/tutor/**

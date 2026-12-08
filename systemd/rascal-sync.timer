@@ -1,0 +1,10 @@
+[Unit]
+Description=Run the Rascal upstream sync agent every day
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+RandomizedDelaySec=20m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

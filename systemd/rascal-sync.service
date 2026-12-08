@@ -1,0 +1,13 @@
+[Unit]
+Description=Rascal upstream sync agent (daily run)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+# Adjust the path to the checkout of this repository on the server.
+WorkingDirectory=/opt/rascal-upstream-sync
+ExecStart=/opt/rascal-upstream-sync/bin/sync run
+# A long backlog is capped by MAX_COMMITS_PER_RUN; this caps the wall time.
+TimeoutStartSec=12h
